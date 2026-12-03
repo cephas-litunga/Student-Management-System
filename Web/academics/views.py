@@ -1,3 +1,106 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import request
+from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import redirect, render
+from .models import Course, Registration, Result
+from .forms import CAForm, FinalExamForm
 
-# Create your views here.
+
+@login_required
+def dashboard(request):
+    return render(request, "dashboard.html", {"role": request.user.role})
+
+@login_required
+def register_course(request):
+    if request.user.role != "student":
+        return redirect("dashboard")
+    student = request.user.studentprofile
+
+    if request.method == "POST":
+        course = get_object_or_404(Course, pk=request.POST["course_code"])
+        ok, reason = student.can_register(course)
+        if ok:
+            Registration.objects.create(student=student, course=course)
+            messages.success(request, f"Registered for {course.course_code}.")
+        else:
+            messages.error(request, reason)
+        return redirect("register_course")
+
+    courses = Course.objects.filter(course_program=student.program, year_offered__lte=student.year_of_study)
+    registered = set(student.registrations.values_list("course_id", flat=True))
+    return render(request, "register.html", {"courses": courses, "registered": registered})
+
+@login_required
+def lecturer_courses(request):
+    if request.user.role != "lecturer":
+        return redirect("dashboard")
+    lecturer = request.user.lecturerprofile
+    return render(request, "lecturer_courses.html", {"courses": lecturer.courses.all()})
+
+@login_required
+def course_detail(request, course_code):
+    if request.user.role != "lecturer":
+        return redirect("dashboard")
+    course = get_object_or_404(Course, pk=course_code, lecturer=request.user.lecturerprofile)
+    if request.method == "POST":
+        course.has_assignment = not course.has_assignment
+        course.save()
+        return redirect("course_detail", course_code=course_code)
+    registrations = course.registrations.select_related("student__user", "result")
+    return render(request, "course_detail.html", {"course": course, "registrations": registrations})
+
+def _lecturer_registration(request, registration_id):
+    # only registrations in courses assigned to this lecturer
+    return get_object_or_404(
+        Registration.objects.select_related("student__user", "course"),
+        pk=registration_id,
+        course__lecturer=request.user.lecturerprofile,
+    )
+
+@login_required
+def enter_ca(request, registration_id):
+    if request.user.role != "lecturer":
+        return redirect("dashboard")
+    registration = _lecturer_registration(request, registration_id)
+    form = CAForm(request.POST or None,
+                  has_assignment=registration.course.has_assignment)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        result, _ = Result.objects.get_or_create(registration=registration)
+        result.set_ca(d["test1_score"], d["test1_total"],
+                      d["test2_score"], d["test2_total"],
+                      d.get("assignment_score"))
+        messages.success(request, "CA marks saved.")
+        return redirect("course_detail", course_code=registration.course.course_code)
+    return render(request, "mark_form.html",
+                  {"title": "Enter CA Marks", "registration": registration, "form": form})
+
+@login_required
+def enter_final_exam(request, registration_id):
+    if request.user.role != "lecturer":
+        return redirect("dashboard")
+    registration = _lecturer_registration(request, registration_id)
+    result = Result.objects.filter(registration=registration).first()
+    if result is None:
+        messages.error(request, "Enter CA marks first.")
+        return redirect("course_detail", course_code=registration.course.course_code)
+    form = FinalExamForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        result.set_final_exam(form.cleaned_data["exam_score"])
+        messages.success(request, "Final exam saved.")
+        return redirect("course_detail", course_code=registration.course.course_code)
+    return render(request, "mark_form.html",
+                  {"title": "Enter Final Exam", "registration": registration,
+                   "form": form, "result": result})
+
+@login_required
+def my_results(request):
+    if request.user.role != "student":
+        return redirect("dashboard")
+    student = request.user.studentprofile
+    status = student.results_status()
+    results = None
+    if status == "ready":
+        results = (Results.objects.filter(registration__student=student)).select_related("registration__course")
+    return render(request, "my_results.html", {"status": status, "results": results})

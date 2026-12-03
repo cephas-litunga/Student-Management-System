@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<h2>Welcome, {{ user.get_full_name }} ({{ role }})</h2>
+<form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button type="submit">Log out</button>
+</form>
+{% if role == "lecturer" %}<a href="{% url 'lecturer_courses' %}">My Courses</a>{% endif %}
+{% if role == "student" %}
+    <a href="{% url 'register_course' %}">Course Registration</a>
+    <a href="{% url 'my_results' %}">My Results</a>
+{% endif %}
+{% endblock %}

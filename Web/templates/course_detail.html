@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block content %}
+<h2>{{ course }}</h2>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+
+<form method="post">
+  {% csrf_token %}
+  Assignment: {{ course.has_assignment|yesno:"Yes,No" }}
+  <button type="submit">Toggle</button>
+</form>
+
+<h3>Registered students</h3>
+{% for reg in registrations %}
+  <p>
+    {{ reg.student }}:
+    {% if reg.result %}
+      CA {{ reg.result.continuous_assessment|floatformat:1 }}/40
+      {% if reg.result.final_grade %}, grade {{ reg.result.final_grade }}
+      {% else %}, exam pending{% endif %}
+    {% else %}
+      no marks yet
+    {% endif %}
+    <a href="{% url 'enter_ca' reg.id %}">Enter CA</a> |
+    <a href="{% url 'enter_final_exam' reg.id %}">Enter Exam</a>
+  </p>
+{% empty %}
+  <p>No students registered yet.</p>
+{% endfor %}
+<a href="{% url 'lecturer_courses' %}">Back</a>
+{% endblock %}

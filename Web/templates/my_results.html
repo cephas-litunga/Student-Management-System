@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block content %}
+<h2>My Results</h2>
+{% if status == "none" %}
+  <p>Results are not yet available.</p>
+{% elif status == "processing" %}
+  <p>Results are still being processed for some courses.</p>
+{% elif status == "unpublished" %}
+  <p>Results have been entered but are not yet published by the administrator.</p>
+{% else %}
+  {% for r in results %}
+    <p>{{ r.registration.course }}: CA {{ r.continuous_assessment|floatformat:1 }}/40,
+       exam {{ r.final_exam|floatformat:1 }}/60,
+       final {{ r.final_mark|floatformat:1 }}/100, grade <b>{{ r.final_grade }}</b></p>
+  {% endfor %}
+{% endif %}
+<a href="{% url 'dashboard' %}">Back</a>
+{% endblock %}
