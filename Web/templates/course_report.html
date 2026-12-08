@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>Course Performance Report</h2>
+  <table>
+    <thead>
+      <tr><th>Course</th><th>Completed</th><th>Passed</th><th>Failed</th><th>Pass rate</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.course }}</td>
+        <td>{{ r.completed }}</td>
+        <td>{{ r.passed }}</td>
+        <td>{{ r.failed }}</td>
+        <td>{{ r.pass_rate }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="btn-row">
+    <a href="{% url 'admin_dashboard' %}" role="button" class="secondary outline">Back</a>
+  </div>
+</article>
+{% endblock %}

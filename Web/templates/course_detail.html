@@ -1,29 +1,42 @@
-{% extends "base.html" %}{% block content %}
-<h2>{{ course }}</h2>
-{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>{{ course }}</h2>
 
-<form method="post">
-  {% csrf_token %}
-  Assignment: {{ course.has_assignment|yesno:"Yes,No" }}
-  <button type="submit">Toggle</button>
-</form>
+  {% for message in messages %}
+    <p class="msg {{ message.tags }}">{{ message }}</p>
+  {% endfor %}
 
-<h3>Registered students</h3>
-{% for reg in registrations %}
-  <p>
-    {{ reg.student }}:
-    {% if reg.result %}
-      CA {{ reg.result.continuous_assessment|floatformat:1 }}/40
-      {% if reg.result.final_grade %}, grade {{ reg.result.final_grade }}
-      {% else %}, exam pending{% endif %}
-    {% else %}
-      no marks yet
-    {% endif %}
-    <a href="{% url 'enter_ca' reg.id %}">Enter CA</a> |
-    <a href="{% url 'enter_final_exam' reg.id %}">Enter Exam</a>
-  </p>
-{% empty %}
-  <p>No students registered yet.</p>
-{% endfor %}
-<a href="{% url 'lecturer_courses' %}">Back</a>
+  <div class="row-form">
+    <span class="row-label">Assignment: <b>{{ course.has_assignment|yesno:"Yes,No" }}</b></span>
+    <form method="post" style="margin:0">
+      {% csrf_token %}
+      <button type="submit">Toggle</button>
+    </form>
+  </div>
+
+  <h3>Registered students</h3>
+  {% for reg in registrations %}
+    <div class="row-form">
+      <span class="row-label">
+        <b>{{ reg.student }}</b> —
+        {% if reg.result %}
+          CA {{ reg.result.continuous_assessment|floatformat:1 }}/40
+          {% if reg.result.final_grade %}, grade {{ reg.result.final_grade }}
+          {% else %}, exam pending{% endif %}
+        {% else %}
+          no marks yet
+        {% endif %}
+      </span>
+      <a href="{% url 'enter_ca' reg.id %}" role="button" class="outline">Enter CA</a>
+      <a href="{% url 'enter_final_exam' reg.id %}" role="button" class="outline">Enter Exam</a>
+    </div>
+  {% empty %}
+    <p>No students registered yet.</p>
+  {% endfor %}
+
+  <div class="btn-row">
+    <a href="{% url 'lecturer_courses' %}" role="button" class="secondary outline">Back</a>
+  </div>
+</article>
 {% endblock %}

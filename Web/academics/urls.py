@@ -9,4 +9,6 @@ urlpatterns = [
     path("lecturer/registration/<int:registration_id>/ca/", views.enter_ca, name="enter_ca"),
     path("lecturer/registration/<int:registration_id>/exam/", views.enter_final_exam, name="enter_final_exam"),
     path("results/", views.my_results, name="my_results"),
+    path("manage/", views.admin_dashboard, name="admin_dashboard"),
+    path("manage/report/", views.course_report, name="course_report"),
 ]

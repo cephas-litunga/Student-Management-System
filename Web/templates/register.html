@@ -1,17 +1,26 @@
-{% extends "base.html" %}{% block content %}
-<h2>Course Registration</h2>
-{% for message in messages %}<p>{{ message }}</p>{% endfor %}
-{% for course in courses %}
-  <form method="post">
-    {% csrf_token %}
-    <input type="hidden" name="course_code" value="{{ course.course_code }}">
-    {{ course }} (Year {{ course.year_offered }})
-    {% if course.course_code in registered %}
-      Registered
-    {% else %}
-      <button type="submit">Register</button>
-    {% endif %}
-  </form>
-{% endfor %}
-<a href="{% url 'dashboard' %}">Back</a>
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>Course Registration</h2>
+  {% for message in messages %}
+    <p class="msg {{ message.tags }}">{{ message }}</p>
+  {% endfor %}
+
+  {% for course in courses %}
+    <form method="post" class="row-form">
+      {% csrf_token %}
+      <input type="hidden" name="course_code" value="{{ course.course_code }}">
+      <span class="row-label">{{ course }} <small>(Year {{ course.year_offered }})</small></span>
+      {% if course.course_code in registered %}
+        <span class="badge">Registered</span>
+      {% else %}
+        <button type="submit">Register</button>
+      {% endif %}
+    </form>
+  {% endfor %}
+
+  <div class="btn-row">
+    <a href="{% url 'dashboard' %}" role="button" class="secondary outline">Back</a>
+  </div>
+</article>
 {% endblock %}

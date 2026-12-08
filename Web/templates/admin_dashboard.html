@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>Admin Dashboard</h2>
+
+  {% for message in messages %}
+    <p class="msg {{ message.tags }}">{{ message }}</p>
+  {% endfor %}
+
+  <div class="stats">
+    <div class="stat"><span class="num">{{ students }}</span><span class="lbl">Students</span></div>
+    <div class="stat"><span class="num">{{ lecturers }}</span><span class="lbl">Lecturers</span></div>
+    <div class="stat"><span class="num">{{ courses }}</span><span class="lbl">Courses</span></div>
+    <div class="stat"><span class="num">{{ results }}</span><span class="lbl">Results</span></div>
+  </div>
+
+  <h3>Result release</h3>
+  <p>Status:
+    <span class="status-pill {% if published %}published{% else %}unpublished{% endif %}">
+      {% if published %}Published{% else %}Not published{% endif %}
+    </span>
+  </p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">{% if published %}Unpublish results{% else %}Publish results{% endif %}</button>
+  </form>
+
+  <div class="btn-row">
+    <a href="/admin/" role="button" class="secondary outline">Manage users, courses &amp; registrations</a>
+    <a href="{% url 'course_report' %}" role="button" class="secondary outline">Course performance report</a>
+    <a href="{% url 'dashboard' %}" role="button" class="secondary outline">Back</a>
+  </div>
+</article>
+{% endblock %}

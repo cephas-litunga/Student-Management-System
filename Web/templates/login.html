@@ -1,8 +1,11 @@
-{% extends "base.html" %}{% block content %}
-<h2>Student Information System</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Log in</button>
-</form>
+{% extends "base.html" %}
+{% block content %}
+<article style="max-width: 420px; margin-inline: auto;">
+  <h2>Sign in</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Log in</button>
+  </form>
+</article>
 {% endblock %}

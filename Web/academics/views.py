@@ -3,8 +3,9 @@ from django.contrib.auth.decorators import login_required
 from django.http import request
 from django.shortcuts import get_object_or_404, redirect
 from django.shortcuts import redirect, render
-from .models import Course, Registration, Result
+from .models import Course, Registration, Result, StudentProfile, LecturerProfile, SystemSettings
 from .forms import CAForm, FinalExamForm
+from django.db.models import Count, Q
 
 
 @login_required
@@ -102,5 +103,49 @@ def my_results(request):
     status = student.results_status()
     results = None
     if status == "ready":
-        results = (Results.objects.filter(registration__student=student)).select_related("registration__course")
+        results = (Result.objects.filter(registration__student=student)).select_related("registration__course")
     return render(request, "my_results.html", {"status": status, "results": results})
+
+@login_required
+def admin_dashboard(request):
+    if request.user.role != "admin":
+        return redirect("dashboard")
+    settings_obj = SystemSettings.load()
+
+    if request.method == "POST":
+        settings_obj.results_published = not settings_obj.results_published
+        settings_obj.save()
+        state = "published" if settings_obj.results_published else "unpublished"
+        messages.success(request, f"Results are now {state}.")
+        return redirect("admin_dashboard")
+
+    return render(request, "admin_dashboard.html", {
+        "published": settings_obj.results_published,
+        "students": StudentProfile.objects.count(),
+        "lecturers": LecturerProfile.objects.count(),
+        "courses": Course.objects.count(),
+        "results": Result.objects.count(),
+    })
+
+@login_required
+def course_report(request):
+    if request.user.role != "admin":
+        return redirect("dashboard")
+
+    courses = Course.objects.annotate(
+        completed=Count("registrations__result", filter=Q(registrations__result__final_exam__isnull=False)),
+        passed=Count("registrations__result", filter=Q(registrations__result__final_grade="P")),
+    )
+
+    rows = []
+    for course in courses:
+        failed = course.completed - course.passed
+        pass_rate = "N/A" if course.completed == 0 else f"{(course.passed / course.completed) * 100:.1f}%"
+        rows.append({
+            "course": course,
+            "completed": course.completed,
+            "passed": course.passed,
+            "failed": failed,
+            "pass_rate": pass_rate
+        })
+    return render(request, "course_report.html", {"rows": rows})

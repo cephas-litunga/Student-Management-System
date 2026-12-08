@@ -1,9 +1,15 @@
-{% extends "base.html" %}{% block content %}
-<h2>My Courses</h2>
-{% for course in courses %}
-  <p><a href="{% url 'course_detail' course.course_code %}">{{ course }}</a></p>
-{% empty %}
-  <p>You have no courses assigned.</p>
-{% endfor %}
-<a href="{% url 'dashboard' %}">Back</a>
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>My Courses</h2>
+  {% for course in courses %}
+    <a href="{% url 'course_detail' course.course_code %}" role="button" class="outline"
+       style="display:block; text-align:left; margin-bottom:.75rem">{{ course }}</a>
+  {% empty %}
+    <p>You have no courses assigned.</p>
+  {% endfor %}
+  <div class="btn-row">
+    <a href="{% url 'dashboard' %}" role="button" class="secondary outline">Back</a>
+  </div>
+</article>
 {% endblock %}

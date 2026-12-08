@@ -1,0 +1,220 @@
+/* ---------- Azure theme tokens ---------- */
+:root {
+  --azure-50:  #eef6ff;
+  --azure-100: #d8eaff;
+  --azure-200: #b3d4ff;
+  --azure-400: #4a9eff;
+  --azure-500: #1e88e5;   /* primary azure */
+  --azure-600: #1565c0;
+  --azure-700: #0d47a1;
+
+  --ink:       #1a2333;
+  --muted:     #5a6b85;
+  --line:      #e3eaf3;
+  --surface:   #ffffff;
+  --bg:        #f4f7fb;
+
+  --ok-bg:     #e6f6ec;   --ok-fg:   #1b6b3a;
+  --err-bg:    #fdeaea;   --err-fg:  #a12a2a;
+  --info-bg:   #e8f1ff;   --info-fg: #0d47a1;
+
+  --radius:    10px;
+  --shadow:    0 2px 10px rgba(13, 71, 161, .06);
+  --shadow-lg: 0 8px 28px rgba(13, 71, 161, .10);
+
+  /* Pico overrides */
+  --pico-primary: var(--azure-500);
+  --pico-primary-hover: var(--azure-600);
+  --pico-primary-focus: rgba(30, 136, 229, .25);
+  --pico-primary-background: var(--azure-500);
+  --pico-primary-border: var(--azure-500);
+  --pico-border-radius: var(--radius);
+  --pico-background-color: var(--bg);
+  --pico-card-background-color: var(--surface);
+  --pico-card-border-color: var(--line);
+  --pico-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- Nav ---------- */
+.sis-nav {
+  background: linear-gradient(90deg, var(--azure-700), var(--azure-500));
+  box-shadow: var(--shadow);
+  padding-block: .6rem;
+}
+.sis-nav a, .sis-nav strong { color: #fff !important; }
+.sis-nav .brand { text-decoration: none; letter-spacing: .2px; }
+.sis-nav ul li a { opacity: .92; }
+.sis-nav ul li a:hover { opacity: 1; text-decoration: underline; }
+.sis-nav .logout-form { margin: 0; }
+.sis-nav button.outline.secondary {
+  color: #fff; border-color: rgba(255,255,255,.6); background: transparent;
+}
+.sis-nav button.outline.secondary:hover {
+  background: rgba(255,255,255,.12); border-color: #fff;
+}
+
+/* ---------- Main / cards ---------- */
+main.container { padding-block: 2rem; }
+article {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem 1.75rem;
+}
+article > h2 {
+  margin-top: 0;
+  padding-bottom: .6rem;
+  border-bottom: 2px solid var(--azure-100);
+  color: var(--azure-700);
+}
+article > h3 { color: var(--azure-600); margin-top: 1.5rem; }
+
+/* ---------- Messages / alerts ---------- */
+.msg, .alert {
+  padding: .7rem 1rem;
+  border-radius: var(--radius);
+  background: var(--info-bg);
+  color: var(--info-fg);
+  border-left: 4px solid var(--azure-500);
+  margin-block: .5rem;
+}
+.msg.success { background: var(--ok-bg);  color: var(--ok-fg);  border-left-color: #2e9e5b; }
+.msg.error   { background: var(--err-bg); color: var(--err-fg); border-left-color: #d14343; }
+.msg.warning { background: #fff6e0;       color: #8a5a00;        border-left-color: #e0a800; }
+
+/* ---------- Tables ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+}
+table th {
+  background: var(--azure-50);
+  color: var(--azure-700);
+  font-weight: 600;
+  text-align: left;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+table td {
+  padding: .7rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+table tr:last-child td { border-bottom: none; }
+table tbody tr:nth-child(even) td { background: #fafcff; }
+table tbody tr:hover td { background: var(--azure-50); }
+
+/* ---------- Forms ---------- */
+form { margin-block: .75rem; }
+form > label, form p > label { font-weight: 500; color: var(--ink); }
+input, select, textarea {
+  border-radius: var(--radius) !important;
+  border-color: var(--line) !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--azure-400) !important;
+  box-shadow: 0 0 0 3px rgba(30,136,229,.15) !important;
+}
+
+/* ---------- Inline row form (Course Registration, Enter marks) ---------- */
+.row-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+  padding: .75rem 1rem;
+  margin-block: .5rem;
+  background: var(--azure-50);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.row-form > * { margin: 0 !important; }
+.row-form .row-label { flex: 1 1 220px; color: var(--ink); }
+.row-form .badge {
+  padding: .25rem .6rem;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+/* ---------- Buttons ---------- */
+button, [role="button"] {
+  border-radius: var(--radius) !important;
+  font-weight: 500;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+}
+.btn-row a[role="button"], .btn-row button {
+  width: auto;
+  margin: 0;
+}
+
+/* ---------- Dashboard tiles ---------- */
+.dash-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.dash-links a {
+  display: block;
+  padding: 1.1rem 1.25rem;
+  background: linear-gradient(135deg, var(--azure-500), var(--azure-600));
+  color: #fff;
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.dash-links a:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ---------- Big stat block (Admin dashboard) ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+.stat {
+  background: var(--azure-50);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  text-align: center;
+}
+.stat .num { display: block; font-size: 1.8rem; font-weight: 700; color: var(--azure-700); }
+.stat .lbl { font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+/* ---------- Status pill ---------- */
+.status-pill {
+  display: inline-block;
+  padding: .3rem .8rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+}
+.status-pill.published   { background: var(--ok-bg);  color: var(--ok-fg); }
+.status-pill.unpublished { background: var(--err-bg); color: var(--err-fg); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  article { padding: 1rem; }
+  .row-form { flex-direction: column; align-items: stretch; }
+  .row-form button { width: 100%; }
+}

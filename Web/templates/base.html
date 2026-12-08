@@ -1,12 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Information System</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="{% static 'css/sis.css' %}">
 </head>
 <body>
+  <nav class="container-fluid sis-nav">
+    <ul>
+      <li><a href="{% url 'dashboard' %}" class="brand"><strong>Student Information System</strong></a></li>
+    </ul>
+    {% if user.is_authenticated %}
+    <ul>
+      <li><a href="{% url 'dashboard' %}">Home</a></li>
+      <li>
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+          {% csrf_token %}
+          <button type="submit" class="outline secondary">Log out</button>
+        </form>
+      </li>
+    </ul>
+    {% endif %}
+  </nav>
   <main class="container">
     {% block content %}{% endblock %}
   </main>

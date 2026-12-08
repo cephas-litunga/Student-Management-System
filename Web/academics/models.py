@@ -152,3 +152,6 @@ class SystemSettings(models.Model):
 
     def __str__(self):
         return "System Settings"
+
+    class Meta:
+        verbose_name_plural = "System Settings"
