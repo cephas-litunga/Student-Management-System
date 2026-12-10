@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <article>
-  <h2>Welcome, {{ user.get_full_name }} <small>({{ role }})</small></h2>
+  <h2>Welcome, {{ user.get_full_name|default:user.username }}</h2>
   <div class="dash-links">
     {% if role == "lecturer" %}
       <a href="{% url 'lecturer_courses' %}">My Courses</a>
@@ -9,6 +9,7 @@
     {% if role == "student" %}
       <a href="{% url 'register_course' %}">Course Registration</a>
       <a href="{% url 'my_results' %}">My Results</a>
+      <a href="{% url 'my_courses' %}">My Courses</a>
     {% endif %}
     {% if role == "admin" %}
       <a href="{% url 'admin_dashboard' %}">Admin Panel</a>

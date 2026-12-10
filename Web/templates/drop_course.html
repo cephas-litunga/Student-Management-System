@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>Drop course</h2>
+
+  <p>Are you sure you want to drop <b>{{ registration.course }}</b>?</p>
+  <p class="msg warning">This action cannot be undone.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="danger">Yes, drop it</button>
+  </form>
+
+  <div class="btn-row">
+    <a href="{% url 'my_courses' %}" role="button" class="secondary outline">Cancel</a>
+  </div>
+</article>
+{% endblock %}

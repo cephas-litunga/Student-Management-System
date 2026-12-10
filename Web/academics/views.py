@@ -149,3 +149,26 @@ def course_report(request):
             "pass_rate": pass_rate
         })
     return render(request, "course_report.html", {"rows": rows})
+
+@login_required
+def my_courses(request):
+    if request.user.role != "student":
+        return redirect("dashboard")
+    student = request.user.studentprofile
+    registrations = student.registrations.select_related("course", "result")
+    return render(request, "my_courses.html", {"registrations": registrations})
+
+@login_required
+def drop_course(request, registration_id):
+    if request.user.role != "student":
+        return redirect("dashboard")
+    registration = get_object_or_404(Registration, pk=registration_id, student=request.user.studentprofile)
+
+    if hasattr(registration, "result"):
+        messages.error(request, "Cannot drop a course with results entered.")
+        return redirect("my_courses")
+    if request.method == "POST":
+        registration.delete()
+        messages.success(request, f"Dropped {registration.course.course_code}.")
+        return redirect("my_courses")
+    return render(request, "confirm_drop.html", {"registration": registration})

@@ -10,6 +10,13 @@ class StudentProfile(models.Model):
     phone_number = models.CharField(max_length=15)
     gender = models.CharField(max_length=1, choices=[("M", "Male"), ("F", "Female")])
 
+    STUDY_MODE_CHOICES = [
+        ("full-time", "Full-time"),
+        ("part-time", "Part-time"),
+    ]
+    study_mode = models.CharField(max_length=10, choices=STUDY_MODE_CHOICES, default="full-time")
+    progression_processed = models.BooleanField(default=False)  
+    
     def __str__(self):
         return f"{self.user.username} - {self.user.get_full_name()}"
 
@@ -77,10 +84,13 @@ class Registration(models.Model):
     )
     registration_date = models.DateTimeField(auto_now_add=True)
 
+    attempts = models.PositiveSmallIntegerField(default=1)
+    
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["student", "course"], name="unique_registration")
         ]
+        unique_together = ("student", "course", "attempts")
 
     def __str__(self):
         return f"{self.student.user.username} - {self.course.course_code}"

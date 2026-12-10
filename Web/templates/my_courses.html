@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>My Courses</h2>
+
+  {% for message in messages %}
+    <p class="msg {{ message.tags }}">{{ message }}</p>
+  {% endfor %}
+
+  {% for reg in registrations %}
+    <div class="row-form">
+      <span class="row-label">
+        <b>{{ reg.course }}</b> <small>(Year {{ reg.course.year_offered }})</small>
+      </span>
+      {% if reg.result %}
+        <span class="badge">Marks entered</span>
+      {% else %}
+        <a href="{% url 'drop_course' reg.id %}" role="button"
+           class="outline secondary">Drop</a>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>You haven't registered for any courses yet.</p>
+  {% endfor %}
+
+  <div class="btn-row">
+    <a href="{% url 'register_course' %}" role="button">Register for a course</a>
+    <a href="{% url 'dashboard' %}" role="button" class="secondary outline">Back</a>
+  </div>
+</article>
+{% endblock %}
