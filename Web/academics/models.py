@@ -21,18 +21,43 @@ class StudentProfile(models.Model):
         return f"{self.user.username} - {self.user.get_full_name()}"
 
     MAX_COURSES = 8
+    FAILED_GRADES = ("D+", "D")
 
     def can_register(self, course):
         """Return (True, "") or (False, reason)."""
         if self.program != course.course_program:
             return False, f"This course is for {course.course_program} students."
-        if course.year_offered > self.year_of_study:
-            return False, (f"This is a Year {course.year_offered} course. "
-                        f"You are in Year {self.year_of_study}.")
-        if self.registrations.filter(course=course).exists():
-            return False, "You are already registered for this course."
-        if self.registrations.count() >= self.MAX_COURSES:
-            return False, f"You have reached the maximum of {self.MAX_COURSES} courses."
+
+        unfinished = self.registrations.filter(
+            models.Q(result__isnull=True)
+            | models.Q(result__final_grade__isnull=True)
+            | models.Q(result__final_grade="")
+        )
+        if unfinished.filter(course=course).exists():
+            return False, "You already have an active registration for this course."
+
+        if unfinished.count() >= self.MAX_COURSES:
+            return False, f"You have reached the maximum of {self.MAX_COURSES} active courses."
+
+        latest = self.registrations.filter(course=course).order_by("-attempts").first()
+
+        if latest:
+            # Completed attempt exists: only a fail can be repeated
+            grade = getattr(getattr(latest, "result", None), "final_grade", "")
+            if grade not in self.FAILED_GRADES:
+                return False, "You have already passed this course."
+        else:
+            # Never taken before
+            if self.study_mode == "part_time":
+                return False, "Part-time students can only re-register for failed courses."
+            if course.year_offered < self.year_of_study:
+                return False, "Lower-year courses are only open if you failed them."
+            if course.year_offered > self.year_of_study:
+                return False, (
+                    f"This is a Year {course.year_offered} course. "
+                    f"You are in Year {self.year_of_study}."
+                )
+
         return True, ""
 
     def results_status(self):
@@ -45,6 +70,34 @@ class StudentProfile(models.Model):
             return "none"
         if complete < total:
             return "processing"
+        if not SystemSettings.load().results_published:
+            return "unpublished"
+        return "ready"
+
+    def current_registrations(self):
+        """Latest attempt per course, current academic year only."""
+        year = SystemSettings.load().current_academic_year
+        regs = (
+            self.registrations.filter(academic_year=year)
+            .select_related("course")
+            .order_by("course_id", "-attempts")
+        )
+        latest = {}
+        for reg in regs:
+            latest.setdefault(reg.course_id, reg)  # first = highest attempt
+        return list(latest.values())
+
+    def results_status(self):
+        """none / processing / unpublished / ready"""
+        regs = self.current_registrations()
+        if not regs:
+            return "none"
+
+        for reg in regs:
+            result = getattr(reg, "result", None)
+            if result is None or not result.final_grade:
+                return "processing"
+
         if not SystemSettings.load().results_published:
             return "unpublished"
         return "ready"
@@ -85,15 +138,19 @@ class Registration(models.Model):
     registration_date = models.DateTimeField(auto_now_add=True)
 
     attempts = models.PositiveSmallIntegerField(default=1)
-    
+
+    academic_year = models.PositiveSmallIntegerField(default=2026)
+
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["student", "course"], name="unique_registration")
+            models.UniqueConstraint(
+                fields=["student", "course", "attempts"],
+                name="unique_registration_attempt",
+            )
         ]
-        unique_together = ("student", "course", "attempts")
 
     def __str__(self):
-        return f"{self.student.user.username} - {self.course.course_code}"
+        return f"{self.student.user.username} - {self.course.course_code} (attempt {self.attempts})"
 
 class Result(models.Model):
     registration = models.OneToOneField(Registration, on_delete=models.CASCADE, related_name="result")
@@ -154,7 +211,7 @@ class Result(models.Model):
 
 class SystemSettings(models.Model):
     results_published = models.BooleanField(default=False)
-
+    current_academic_year = models.PositiveSmallIntegerField(default=2026)
     @classmethod
     def load(cls):
         obj, _ = cls.objects.get_or_create(pk=1)

@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from .models import Course, Registration, Result, StudentProfile, LecturerProfile, SystemSettings
 from .forms import CAForm, FinalExamForm
 from django.db.models import Count, Q
+from django.db import transaction, IntegrityError
 
 
 @login_required
@@ -14,23 +15,45 @@ def dashboard(request):
 
 @login_required
 def register_course(request):
-    if request.user.role != "student":
-        return redirect("dashboard")
-    student = request.user.studentprofile
+    student = request.user.studentprofile  # adjust if your related_name differs
 
     if request.method == "POST":
-        course = get_object_or_404(Course, pk=request.POST["course_code"])
+        course = get_object_or_404(Course, course_code=request.POST.get("course_code"))
+
+        # Always re-check on the server, never trust the form
         ok, reason = student.can_register(course)
-        if ok:
-            Registration.objects.create(student=student, course=course)
-            messages.success(request, f"Registered for {course.course_code}.")
-        else:
+        if not ok:
             messages.error(request, reason)
+            return redirect("register_course")
+
+        latest = (
+            student.registrations.filter(course=course)
+            .order_by("-attempts")
+            .first()
+        )
+        attempts = latest.attempts + 1 if latest else 1
+
+        year = SystemSettings.load().current_academic_year
+        try:
+            with transaction.atomic():
+                Registration.objects.create(
+                    student=student, course=course, attempts=attempts, academic_year=year
+                )
+        except IntegrityError:
+            messages.error(request, "You are already registered for this course.")
+        else:
+            label = f"{course.course_code} (repeat)" if attempts > 1 else course.course_code
+            messages.success(request, f"Registered for {label}.")
         return redirect("register_course")
 
-    courses = Course.objects.filter(course_program=student.program, year_offered__lte=student.year_of_study)
-    registered = set(student.registrations.values_list("course_id", flat=True))
-    return render(request, "register.html", {"courses": courses, "registered": registered})
+    # GET: only show courses this student can actually take
+    candidates = Course.objects.filter(course_program=student.program)
+    available = [c for c in candidates if student.can_register(c)[0]]
+
+    return render(request, "register.html", {
+        "courses": available,
+        "student": student,
+    })
 
 @login_required
 def lecturer_courses(request):
@@ -103,7 +126,7 @@ def my_results(request):
     status = student.results_status()
     results = None
     if status == "ready":
-        results = (Result.objects.filter(registration__student=student)).select_related("registration__course")
+        results = Result.objects.filter(registration__in=student.current_registrations()).select_related("registration__course")
     return render(request, "my_results.html", {"status": status, "results": results})
 
 @login_required
@@ -132,9 +155,15 @@ def course_report(request):
     if request.user.role != "admin":
         return redirect("dashboard")
 
+    year = SystemSettings.load().current_academic_year
+    done = Q(registrations__academic_year=year, registrations__result__final_exam__isnull=False)
+
     courses = Course.objects.annotate(
-        completed=Count("registrations__result", filter=Q(registrations__result__final_exam__isnull=False)),
-        passed=Count("registrations__result", filter=Q(registrations__result__final_grade="P")),
+        completed=Count("registrations__result", filter=done),
+        passed=Count(
+            "registrations__result",
+            filter=done & ~Q(registrations__result__final_grade__in=StudentProfile.FAILED_GRADES),
+        ),
     )
 
     rows = []
@@ -171,4 +200,4 @@ def drop_course(request, registration_id):
         registration.delete()
         messages.success(request, f"Dropped {registration.course.course_code}.")
         return redirect("my_courses")
-    return render(request, "confirm_drop.html", {"registration": registration})
+    return render(request, "drop_course.html", {"registration": registration})
