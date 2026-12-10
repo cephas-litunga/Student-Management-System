@@ -124,10 +124,21 @@ def my_results(request):
         return redirect("dashboard")
     student = request.user.studentprofile
     status = student.results_status()
-    results = None
-    if status == "ready":
-        results = Result.objects.filter(registration__in=student.current_registrations()).select_related("registration__course")
-    return render(request, "my_results.html", {"status": status, "results": results})
+    tab = request.GET.get("tab", "ca")
+
+    regs = student.current_registrations()
+    # CA tab: any result that exists (CA entered)
+    ca_rows = [r.result for r in regs if hasattr(r, "result")]
+    # Final tab: only when everything is graded and published
+    final_rows = ca_rows if status == "ready" else None
+
+    return render(request, "my_results.html", {
+        "tab": tab,
+        "status": status,
+        "ca_rows": ca_rows,
+        "final_rows": final_rows,
+        "progression": student.progression() if status == "ready" else None,
+    })
 
 @login_required
 def admin_dashboard(request):
@@ -138,8 +149,22 @@ def admin_dashboard(request):
     if request.method == "POST":
         settings_obj.results_published = not settings_obj.results_published
         settings_obj.save()
-        state = "published" if settings_obj.results_published else "unpublished"
-        messages.success(request, f"Results are now {state}.")
+
+        if settings_obj.results_published:
+            processed_count = 0
+            with transaction.atomic():
+                for student in StudentProfile.objects.all():
+                    was_processed = student.progression_processed
+                    student.promote()
+                    if not was_processed and student.progression_processed:
+                        processed_count += 1
+                messages.success(
+                    request,
+                    f"Results are now published. {processed_count} students processed.",
+                )
+        else:
+            messages.success(request, "Results are now unpublished.")
+
         return redirect("admin_dashboard")
 
     return render(request, "admin_dashboard.html", {
@@ -149,6 +174,7 @@ def admin_dashboard(request):
         "courses": Course.objects.count(),
         "results": Result.objects.count(),
     })
+
 
 @login_required
 def course_report(request):

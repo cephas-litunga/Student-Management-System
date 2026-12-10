@@ -101,7 +101,55 @@ class StudentProfile(models.Model):
         if not SystemSettings.load().results_published:
             return "unpublished"
         return "ready"
+
+
+    def progression(self):
+        """Return (outcome, failed_courses) once all current grades exist, else None."""
+        if self.results_status() in ("none", "processing"):
+            return None
+            
+        failed = [
+            reg.course
+            for reg in self.current_registrations()
+            if reg.result.final_grade in self.FAILED_GRADES
+        ]
+
+        if self.study_mode == "part_time":
+            outcome = "returning" if not failed else "still_part_time"
+            return outcome, failed
         
+        if len(failed) == 0:
+            outcome = "cleared"
+        elif len(failed) <= 2:
+            outcome = "carried"
+        else:
+            outcome = "part_time"
+
+        return outcome, failed
+
+    def promote(self):
+        """Apply academic progression rules once per academic year."""
+        if self.progression_processed:
+            return
+
+        p = self.progression()
+        if p is None:
+            return
+
+        outcome, failed = p
+
+        if outcome in ("cleared", "carried", "returning"):
+            self.year_of_study += 1
+            if outcome == "returning":
+                self.study_mode = "full_time"
+        elif outcome == "part_time":
+            self.study_mode = "part_time"
+        elif outcome == "still_part_time":
+            pass
+
+        self.progression_processed = True
+        self.save()
+
 
 class LecturerProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

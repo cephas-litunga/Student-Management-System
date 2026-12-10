@@ -2,28 +2,147 @@
 {% block content %}
 <article>
   <h2>My Results</h2>
-  {% if status == "none" %}
-    <p class="msg">Results are not yet available.</p>
-  {% elif status == "processing" %}
-    <p class="msg warning">Results are still being processed for some courses.</p>
-  {% elif status == "unpublished" %}
-    <p class="msg warning">Results have been entered but are not yet published by the administrator.</p>
-  {% else %}
+
+  {# --- Tabs --- #}
+  <div class="tab-bar">
+    <a href="?tab=ca"
+       role="button"
+       class="{% if tab == 'ca' %}{% else %}outline secondary{% endif %}">
+      Continuous Assessment
+    </a>
+    <a href="?tab=final"
+       role="button"
+       class="{% if tab == 'final' %}{% else %}outline secondary{% endif %}">
+      Final Grades
+    </a>
+  </div>
+
+  {# --- CA tab --- #}
+  {% if tab == "ca" %}
+    {% for message in messages %}
+      <p class="msg {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+
     <table>
-      <thead><tr><th>Course</th><th>CA (/40)</th><th>Exam (/60)</th><th>Final (/100)</th><th>Grade</th></tr></thead>
-      <tbody>
-      {% for r in results %}
+      <thead>
         <tr>
-          <td>{{ r.registration.course }}</td>
-          <td>{{ r.continuous_assessment|floatformat:1 }}</td>
-          <td>{{ r.final_exam|floatformat:1 }}</td>
-          <td>{{ r.final_mark|floatformat:1 }}</td>
-          <td><b>{{ r.final_grade }}</b></td>
+          <th>Course code</th>
+          <th>Course name</th>
+          <th>CA (/40)</th>
         </tr>
-      {% endfor %}
+      </thead>
+      <tbody>
+        {% for row in ca_rows %}
+          <tr>
+            <td>{{ row.registration.course.course_code }}</td>
+            <td>{{ row.registration.course.course_name }}</td>
+            <td>{{ row.continuous_assessment|floatformat:1 }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="3" style="text-align:center; color: var(--muted);">
+              No continuous assessment marks recorded yet.
+            </td>
+          </tr>
+        {% endfor %}
       </tbody>
     </table>
+
+  {# --- Final tab --- #}
+  {% else %}
+    {% if final_rows %}
+      <table>
+        <thead>
+          <tr>
+            <th>Course code</th>
+            <th>Course name</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in final_rows %}
+            <tr>
+              <td>{{ row.registration.course.course_code }}</td>
+              <td>{{ row.registration.course.course_name }}</td>
+              <td>
+                {# 1. Fixed Grade Pill Logic #}
+                <span class="grade-pill {% if row.final_grade == 'D+' or row.final_grade == 'D' %}fail{% else %}pass{% endif %}">
+                  {{ row.final_grade }}
+                </span>
+              </td>
+            </tr>
+          {# 3. Removed dead {% empty %} block #}
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {# --- Progression Block --- #}
+      {% if progression %}
+        {% with outcome=progression.0 failed=progression.1 %}
+          
+          {# 2. Separated 'returning' from 'cleared' #}
+          {% if outcome == "cleared" %}
+            <div class="msg success" style="margin-top: 1.5rem;">
+              <strong>Year Cleared!</strong> You have cleared the year and proceed to the next year.
+            </div>
+
+          {% elif outcome == "returning" %}
+            <div class="msg success" style="margin-top: 1.5rem;">
+              <strong>Repeats cleared!</strong> You return to full-time study and proceed to the next year.
+            </div>
+
+          {% elif outcome == "carried" %}
+            <div class="msg warning" style="margin-top: 1.5rem;">
+              <strong>Carried Courses:</strong> 
+                proceed to the next year, and must repeat these:
+              <ul style="margin-top: .5rem; margin-bottom: 0;">
+                {% for c in failed %}
+                  <li>{{ c.course_code }} - {{ c.course_name }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+          {% elif outcome == "part_time" %}
+            <div class="msg error" style="margin-top: 1.5rem;">
+              <strong>Part-Time Status:</strong> Based on your results, you will become a part-time student, 
+              remain in the same year, and repeat only the following failed course(s):
+              <ul style="margin-top: .5rem; margin-bottom: 0;">
+                {% for c in failed %}
+                  <li>{{ c.course_code }} - {{ c.course_name }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+          {% elif outcome == "still_part_time" %}
+            <div class="msg error" style="margin-top: 1.5rem;">
+              <strong>Part-Time Status (Continuing):</strong> You remain a part-time student in the same year. 
+              You must repeat the following failed course(s):
+              <ul style="margin-top: .5rem; margin-bottom: 0;">
+                {% for c in failed %}
+                  <li>{{ c.course_code }} - {{ c.course_name }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+        {% endwith %}
+      {% endif %}
+      {# --- End Progression Block --- #}
+
+    {% else %}
+      {# Keep your existing status messaging when no final rows exist #}
+      {% if status == "none" %}
+        <p class="msg">Results are not yet available.</p>
+      {% elif status == "processing" %}
+        <p class="msg warning">Results are still being processed for some courses.</p>
+      {% elif status == "unpublished" %}
+        <p class="msg warning">Results have been entered but are not yet published by the administrator.</p>
+      {% else %}
+        <p class="msg">No final grades recorded yet.</p>
+      {% endif %}
+    {% endif %}
   {% endif %}
+
   <div class="btn-row">
     <a href="{% url 'dashboard' %}" role="button" class="secondary outline">Back</a>
   </div>

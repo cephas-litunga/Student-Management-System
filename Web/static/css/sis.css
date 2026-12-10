@@ -243,3 +243,20 @@ a[role="button"].danger:hover {
   vertical-align: middle;
   letter-spacing: .02em;
 }
+
+.tab-bar {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: 1.5rem; 
+  padding-bottom: 1rem; 
+  border-bottom: 1px solid var(--line);
+}
+
+.tab-bar a[role="button"] {
+  width: auto;
+  margin: 0;
+}
+
+.tab-bar + table {
+  margin-top: 2rem !important; 
+}
