@@ -17,9 +17,9 @@
 
   <h3>Registered students</h3>
   {% for reg in registrations %}
-    <div class="row-form">
-      <span class="row-label">
-        <b>{{ reg.student }}</b> —
+    <div class="row-form" style="align-items: flex-start;">
+      <div class="row-label" style="padding-top: 0.4rem;">
+        <b>{{ reg.student }}</b> — 
         {% if reg.result %}
           CA {{ reg.result.continuous_assessment|floatformat:1 }}/40
           {% if reg.result.final_grade %}, grade {{ reg.result.final_grade }}
@@ -27,9 +27,13 @@
         {% else %}
           no marks yet
         {% endif %}
-      </span>
-      <a href="{% url 'enter_ca' reg.id %}" role="button" class="outline">Enter CA</a>
-      <a href="{% url 'enter_final_exam' reg.id %}" role="button" class="outline">Enter Exam</a>
+      </div>
+      
+      <!-- Grouped action buttons -->
+      <div class="action-group">
+        <a href="{% url 'enter_ca' reg.id %}" role="button" class="outline">Enter CA</a>
+        <a href="{% url 'enter_final_exam' reg.id %}" role="button" class="outline">Enter Exam</a>
+      </div>
     </div>
   {% empty %}
     <p>No students registered yet.</p>

@@ -71,7 +71,8 @@ def course_detail(request, course_code):
         course.has_assignment = not course.has_assignment
         course.save()
         return redirect("course_detail", course_code=course_code)
-    registrations = course.registrations.select_related("student__user", "result")
+    year = SystemSettings.load().current_academic_year
+    registrations = course.registrations.filter(academic_year=year).select_related("student__user", "result")
     return render(request, "course_detail.html", {"course": course, "registrations": registrations})
 
 def _lecturer_registration(request, registration_id):
@@ -210,7 +211,7 @@ def my_courses(request):
     if request.user.role != "student":
         return redirect("dashboard")
     student = request.user.studentprofile
-    registrations = student.registrations.select_related("course", "result")
+    registrations = student.current_registrations()
     return render(request, "my_courses.html", {"registrations": registrations})
 
 @login_required

@@ -260,3 +260,23 @@ a[role="button"].danger:hover {
 .tab-bar + table {
   margin-top: 2rem !important; 
 }
+
+/* Group the action buttons together */
+.action-group {
+  display: flex;
+  flex-direction: column; /* Stacks vertically on mobile */
+  gap: 0.5rem;
+  margin-left: auto; /* Pushes buttons to the right */
+}
+
+/* Make them sit side-by-side on larger screens */
+@media (min-width: 600px) {
+  .action-group {
+    flex-direction: row; 
+    align-items: flex-start;
+  }
+  .action-group a[role="button"] {
+    width: auto;
+    margin: 0;
+  }
+}
