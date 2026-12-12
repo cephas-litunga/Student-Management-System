@@ -25,7 +25,8 @@
     <button type="submit">{% if published %}Unpublish results{% else %}Publish results{% endif %}</button>
   </form>
 
-  <div class="btn-row">
+  <div class="btn-row" style="margin-top: 2rem;">
+    <a href="{% url 'new_academic_year' %}" role="button">Start New Academic Year</a>
     <a href="/admin/" role="button" class="secondary outline">Manage users, courses &amp; registrations</a>
     <a href="{% url 'course_report' %}" role="button" class="secondary outline">Course performance report</a>
     <a href="{% url 'dashboard' %}" role="button" class="secondary outline">Back</a>

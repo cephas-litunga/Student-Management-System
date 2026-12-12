@@ -2,15 +2,28 @@
 {% block content %}
 <article>
   <h2>My Results</h2>
+  <p style="color: var(--muted); margin-top: -0.5rem;">Academic year {{ year }}</p>
+
+  {# --- Year Selector --- #}
+  <div class="year-bar" style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+    {% for y in years %}
+      <a href="?year={{ y }}&tab={{ tab }}" 
+         role="button" 
+         class="{% if y != year %}outline secondary{% endif %}"
+         style="width: auto; margin: 0; padding: 0.4rem 1rem;">
+        {{ y }}
+      </a>
+    {% endfor %}
+  </div>
 
   {# --- Tabs --- #}
   <div class="tab-bar">
-    <a href="?tab=ca"
+    <a href="?year={{ year }}&tab=ca"
        role="button"
        class="{% if tab == 'ca' %}{% else %}outline secondary{% endif %}">
       Continuous Assessment
     </a>
-    <a href="?tab=final"
+    <a href="?year={{ year }}&tab=final"
        role="button"
        class="{% if tab == 'final' %}{% else %}outline secondary{% endif %}">
       Final Grades
@@ -65,13 +78,11 @@
               <td>{{ row.registration.course.course_code }}</td>
               <td>{{ row.registration.course.course_name }}</td>
               <td>
-                {# 1. Fixed Grade Pill Logic #}
                 <span class="grade-pill {% if row.final_grade == 'D+' or row.final_grade == 'D' %}fail{% else %}pass{% endif %}">
                   {{ row.final_grade }}
                 </span>
               </td>
             </tr>
-          {# 3. Removed dead {% empty %} block #}
           {% endfor %}
         </tbody>
       </table>
@@ -80,7 +91,6 @@
       {% if progression %}
         {% with outcome=progression.0 failed=progression.1 %}
           
-          {# 2. Separated 'returning' from 'cleared' #}
           {% if outcome == "cleared" %}
             <div class="msg success" style="margin-top: 1.5rem;">
               <strong>Year Cleared!</strong> You have cleared the year and proceed to the next year.
@@ -93,8 +103,8 @@
 
           {% elif outcome == "carried" %}
             <div class="msg warning" style="margin-top: 1.5rem;">
-              <strong>Carried Courses:</strong> 
-                proceed to the next year, and must repeat these:
+              <strong>Carried Courses:</strong> You carry the following course(s) forward. 
+              You remain a full-time student, proceed to the next year, and must repeat these:
               <ul style="margin-top: .5rem; margin-bottom: 0;">
                 {% for c in failed %}
                   <li>{{ c.course_code }} - {{ c.course_name }}</li>
@@ -115,7 +125,7 @@
 
           {% elif outcome == "still_part_time" %}
             <div class="msg error" style="margin-top: 1.5rem;">
-              <strong>Part-Time Status:</strong> You are a part-time student and stay in the same year.
+              <strong>Part-Time Status (Continuing):</strong> You remain a part-time student in the same year. 
               You must repeat the following failed course(s):
               <ul style="margin-top: .5rem; margin-bottom: 0;">
                 {% for c in failed %}

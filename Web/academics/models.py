@@ -74,9 +74,10 @@ class StudentProfile(models.Model):
             return "unpublished"
         return "ready"
 
-    def current_registrations(self):
+    def current_registrations(self, year=None):
         """Latest attempt per course, current academic year only."""
-        year = SystemSettings.load().current_academic_year
+        if year is None:
+            year = SystemSettings.load().current_academic_year
         regs = (
             self.registrations.filter(academic_year=year)
             .select_related("course")

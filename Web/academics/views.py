@@ -124,21 +124,33 @@ def my_results(request):
     if request.user.role != "student":
         return redirect("dashboard")
     student = request.user.studentprofile
-    status = student.results_status()
-    tab = request.GET.get("tab", "ca")
+    current = SystemSettings.load().current_academic_year
 
-    regs = student.current_registrations()
-    # CA tab: any result that exists (CA entered)
+    try:
+        year = int(request.GET.get("year", current))
+    except ValueError:
+        year = current
+    tab = request.GET.get("tab", "ca")
+    years = sorted(
+        set(student.registrations.values_list("academic_year", flat=True)),
+        reverse=True,
+    )
+
+    regs = student.current_registrations(year)
     ca_rows = [r.result for r in regs if hasattr(r, "result")]
-    # Final tab: only when everything is graded and published
-    final_rows = ca_rows if status == "ready" else None
+
+    if year == current:
+        status = student.results_status()
+        final_rows = ca_rows if status == "ready" else None
+        progression = student.progression() if status == "ready" else None
+    else:
+        status = "ready"
+        final_rows = [r for r in ca_rows if r.final_grade]
+        progression = None
 
     return render(request, "my_results.html", {
-        "tab": tab,
-        "status": status,
-        "ca_rows": ca_rows,
-        "final_rows": final_rows,
-        "progression": student.progression() if status == "ready" else None,
+        "tab": tab, "year": year, "years": years, "status": status,
+        "ca_rows": ca_rows, "final_rows": final_rows, "progression": progression,
     })
 
 @login_required
@@ -228,3 +240,24 @@ def drop_course(request, registration_id):
         messages.success(request, f"Dropped {registration.course.course_code}.")
         return redirect("my_courses")
     return render(request, "drop_course.html", {"registration": registration})
+
+@login_required
+def new_academic_year(request):
+    if request.user.role != "admin":
+        return redirect("dashboard")
+    settings_obj = SystemSettings.load()
+    if request.method == "POST":
+        with transaction.atomic():
+            settings_obj.current_academic_year += 1
+            settings_obj.results_published = False
+            settings_obj.save()
+            StudentProfile.objects.update(progression_processed=False)
+        messages.success(
+            request,
+            f"Advanced to academic year {settings_obj.current_academic_year}.",
+        )
+        return redirect("admin_dashboard")
+    return render(request, "new_academic_year.html", {
+        "current_year": settings_obj.current_academic_year,
+        "published": settings_obj.results_published,
+    })
