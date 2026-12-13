@@ -7,7 +7,7 @@ from .models import Course, Registration, Result, StudentProfile, LecturerProfil
 from .forms import CAForm, FinalExamForm
 from django.db.models import Count, Q
 from django.db import transaction, IntegrityError
-
+from .forms import StudentContactForm, LecturerContactForm
 
 @login_required
 def dashboard(request):
@@ -261,3 +261,20 @@ def new_academic_year(request):
         "current_year": settings_obj.current_academic_year,
         "published": settings_obj.results_published,
     })
+
+@login_required
+def profile(request):
+    if request.user.role == "student":
+        obj, form_class = request.user.studentprofile, StudentContactForm
+    elif request.user.role == "lecturer":
+        obj, form_class = request.user.lecturerprofile, LecturerContactForm
+    else:
+        return redirect("dashboard")
+
+    form = form_class(request.POST or None, instance=obj)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Profile updated.")
+        return redirect("profile")
+
+    return render(request, "profile.html", {"profile": obj, "form": form})

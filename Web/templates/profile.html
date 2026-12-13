@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>My Profile</h2>
+
+  {% for message in messages %}
+    <p class="msg {{ message.tags }}">{{ message }}</p>
+  {% endfor %}
+
+  {# --- Read-Only Institutional Info --- #}
+  <div style="background: var(--azure-50); padding: 1.25rem; border-radius: var(--radius); margin-bottom: 2rem; border: 1px solid var(--line);">
+    <dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.75rem 1.5rem; align-items: baseline;">
+      <dt style="color: var(--muted); font-weight: 600;">Full Name</dt>
+      <dd style="margin: 0; font-weight: 500;">{{ user.get_full_name }}</dd>
+
+      <dt style="color: var(--muted); font-weight: 600;">ID / Username</dt>
+      <dd style="margin: 0;">{{ user.username }}</dd>
+
+      <dt style="color: var(--muted); font-weight: 600;">Role</dt>
+      <dd style="margin: 0;">
+        <span class="role-badge">{{ user.get_role_display }}</span>
+      </dd>
+
+      {% if user.role == "student" %}
+        <dt style="color: var(--muted); font-weight: 600;">Program</dt>
+        <dd style="margin: 0;">{{ profile.program }}</dd>
+
+        <dt style="color: var(--muted); font-weight: 600;">Year of Study</dt>
+        <dd style="margin: 0;">Year {{ profile.year_of_study }}</dd>
+
+        <dt style="color: var(--muted); font-weight: 600;">Study Mode</dt>
+        <dd style="margin: 0;">{{ profile.get_study_mode_display }}</dd>
+        
+      {% elif user.role == "lecturer" %}
+        <dt style="color: var(--muted); font-weight: 600;">Department</dt>
+        <dd style="margin: 0;">{{ profile.department }}</dd>
+      {% endif %}
+    </dl>
+  </div>
+
+  {# --- Editable Personal Info Form --- #}
+  <h3>Update Contact Details</h3>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Changes</button>
+  </form>
+
+  {# --- Page Actions --- #}
+  <div class="btn-row" style="margin-top: 2rem;">
+    <a href="{% url 'password_change' %}" role="button" class="secondary outline">Change Password</a>
+    <a href="{% url 'dashboard' %}" role="button" class="secondary outline">Back to Dashboard</a>
+  </div>
+</article>
+{% endblock %}

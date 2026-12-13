@@ -1,4 +1,5 @@
 from django import forms
+from .models import StudentProfile, LecturerProfile
 
 class CAForm(forms.Form):
     test1_total = forms.FloatField(min_value=1)
@@ -23,3 +24,13 @@ class CAForm(forms.Form):
 
 class FinalExamForm(forms.Form):
     exam_score = forms.FloatField(min_value=0, max_value=100)
+
+class StudentContactForm(forms.ModelForm):
+    class Meta:
+        model = StudentProfile
+        fields = ["phone_number"]
+
+class LecturerContactForm(forms.ModelForm):
+    class Meta:
+        model = LecturerProfile
+        fields = ["phone_number"]

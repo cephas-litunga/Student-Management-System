@@ -11,8 +11,8 @@ class StudentProfile(models.Model):
     gender = models.CharField(max_length=1, choices=[("M", "Male"), ("F", "Female")])
 
     STUDY_MODE_CHOICES = [
-        ("full-time", "Full-time"),
-        ("part-time", "Part-time"),
+        ("full_time", "Full-time"), 
+        ("part_time", "Part-time"),
     ]
     study_mode = models.CharField(max_length=10, choices=STUDY_MODE_CHOICES, default="full-time")
     progression_processed = models.BooleanField(default=False)  
