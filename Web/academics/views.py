@@ -15,12 +15,12 @@ def dashboard(request):
 
 @login_required
 def register_course(request):
-    student = request.user.studentprofile  # adjust if your related_name differs
+    student = request.user.studentprofile  
 
     if request.method == "POST":
         course = get_object_or_404(Course, course_code=request.POST.get("course_code"))
 
-        # Always re-check on the server, never trust the form
+        
         ok, reason = student.can_register(course)
         if not ok:
             messages.error(request, reason)
@@ -46,7 +46,7 @@ def register_course(request):
             messages.success(request, f"Registered for {label}.")
         return redirect("register_course")
 
-    # GET: only show courses this student can actually take
+
     candidates = Course.objects.filter(course_program=student.program)
     available = [c for c in candidates if student.can_register(c)[0]]
 

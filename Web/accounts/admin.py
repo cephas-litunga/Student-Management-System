@@ -24,7 +24,7 @@ class CustomUserAdmin(UserAdmin):
     list_display = ("username", "first_name", "last_name", "role")
 
     def get_inline_instances(self, request, obj=None):
-        if obj is None:  # add page: role isn't known yet, so show both
+        if obj is None: 
             inlines = [StudentProfileInline, LecturerProfileInline]
         elif obj.role == "student":
             inlines = [StudentProfileInline]

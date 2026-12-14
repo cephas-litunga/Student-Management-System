@@ -261,15 +261,15 @@ a[role="button"].danger:hover {
   margin-top: 2rem !important; 
 }
 
-/* Group the action buttons together */
+
 .action-group {
   display: flex;
-  flex-direction: column; /* Stacks vertically on mobile */
+  flex-direction: column; 
   gap: 0.5rem;
-  margin-left: auto; /* Pushes buttons to the right */
+  margin-left: auto; 
 }
 
-/* Make them sit side-by-side on larger screens */
+
 @media (min-width: 600px) {
   .action-group {
     flex-direction: row; 
