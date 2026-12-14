@@ -5,6 +5,8 @@ A student information system modelled on the academic workflow of Copperbelt Uni
 - **Console/** — C++ console app with SQLite storage
 - **Web/** — Django web app (in progress): role-based login, course registration, lecturer marks entry, and result release controls
 
+**See the [web version](Web/README.md)**
+
 ## Local Setup & Installation for Web Version
 
 Follow these steps to set up and run the project locally:
