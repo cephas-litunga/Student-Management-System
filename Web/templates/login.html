@@ -7,5 +7,25 @@
     {{ form.as_p }}
     <button type="submit">Log in</button>
   </form>
+
+  <hr>
+
+  <details open>
+    <summary>Demo accounts</summary>
+    <p>
+      <small>
+        This is a portfolio demo with fake data. Use these to explore:
+      </small>
+    </p>
+    <table>
+      <thead>
+        <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Student</td><td><code>260101</code></td><td><code>demo1234</code></td></tr>
+        <tr><td>Lecturer</td><td><code>lect001</code></td><td><code>demo1234</code></td></tr>
+      </tbody>
+    </table>
+  </details>
 </article>
 {% endblock %}
